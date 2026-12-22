@@ -33,7 +33,7 @@ export default function RootLayout({ children }) {
     <ClerkProvider appearance={{
       theme:dark
     }}>
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className={`${lora.variable} ${dmSans.variable} font-sans`}>
          <ThemeProvider
             attribute="class"
@@ -208,7 +208,7 @@ export default function RootLayout({ children }) {
           </AccordionTrigger>
           <AccordionContent className="text-stone-400 text-sm">
             Check your <strong className="text-white">Dashboard</strong> for upcoming 
-            sessions. Join at the scheduled time and use PrepFlow's built-in 
+            sessions. Join at the scheduled time and use PrepFlow&apos;s built-in
             question bank to guide the interview.
           </AccordionContent>
         </AccordionItem>

@@ -11,13 +11,13 @@ import { Video } from "lucide-react";
 import UpgradeModal from "@/components/UpgradeModal";
 import {
   formatDateFull,
+  formatDuration,
   formatTime,
   formatDateTab,
   generateDates,
   generateSlots,
 } from "@/lib/helpers";
 
-const SLOT_DURATION_MINUTES = 45;
 const DAYS_AHEAD = 7;
 
 export default function SlotPicker({
@@ -56,8 +56,7 @@ export default function SlotPicker({
       selectedDate,
       availability.startTime,
       availability.endTime,
-      interviewer.bookingsAsInterviewer ?? [],
-      SLOT_DURATION_MINUTES
+      interviewer.bookingsAsInterviewer ?? []
     );
   }, [selectedDate, availability, interviewer.bookingsAsInterviewer]);
 
@@ -120,7 +119,7 @@ export default function SlotPicker({
                 <GrayTitle>Book a session</GrayTitle>
               </h2>
               <p className="text-xs text-stone-500 font-semibold ">
-                Select a date and available time slot.
+                Select a date and time. Times are local to you.
               </p>
             </div>
             <div className="text-right shrink-0">
@@ -169,10 +168,10 @@ export default function SlotPicker({
           {/* Time grid */}
           {slots.length === 0 ? (
             <p className="text-xs text-stone-600 text-center py-4">
-              No slots in the availability window for this date.
+              No sessions left on this date. Try another day.
             </p>
           ) : (
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {slots.map((slot) => {
                 const isSelected =
                   selectedSlot?.startTime.getTime() ===
@@ -192,7 +191,7 @@ export default function SlotPicker({
                         : "border-white/10 text-stone-400 hover:border-purple-400/30 hover:text-purple-400 hover:bg-purple-400/5 cursor-pointer"
                     }`}
                   >
-                    {formatTime(slot.startTime)}
+                    {formatTime(slot.startTime)} &ndash; {formatTime(slot.endTime)}
                     {slot.isBooked && (
                       <span
                         className="absolute inset-x-0 bottom-0.5 text-center text-stone-700 leading-none"
@@ -235,7 +234,7 @@ export default function SlotPicker({
               <div className="flex justify-between text-xs">
                 <span className="text-stone-500">Duration</span>
                 <span className="text-stone-300">
-                  {SLOT_DURATION_MINUTES} minutes
+                  {formatDuration(selectedSlot.startTime, selectedSlot.endTime)}
                 </span>
               </div>
             </div>

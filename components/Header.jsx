@@ -1,11 +1,10 @@
-import React from 'react'
+import AccountStatus from './AccountStatus'
 import { Button } from './ui/button'
-import { UserButton } from '@clerk/nextjs'
-import { Show, SignInButton, SignUpButton } from '@clerk/nextjs'
+import { UserButton, SignInButton, SignUpButton } from '@clerk/nextjs'
 import Link from 'next/link'
 import Image from 'next/image'
 import { checkUser } from '@/lib/checkUser'
-import { Users,CalendarDays} from 'lucide-react'
+import { Users, CalendarDays } from 'lucide-react'
 import CreditButton from './CreditButton'
 import RoleRedirect from './RoleRedirect'
 
@@ -13,7 +12,7 @@ import RoleRedirect from './RoleRedirect'
 
 const Header = async () => {
 
-  const user =await checkUser();
+  const user = await checkUser();
 
   return (
     <nav className='fixed top-0 inset-x-0 z-50 flex items-center
@@ -24,6 +23,7 @@ const Header = async () => {
           <Link href={"/"}>
   <Image 
     src="/logo1.png"
+    loading="eager"
     alt="prepflow"
     width={0}
     height={0}
@@ -38,33 +38,37 @@ const Header = async () => {
       
 {/* redirection logic */}
 
-
 {user && <RoleRedirect role={user.role}/>}
 
 
         {/* Sign-in */}
         <div className='flex items-center gap-3'>
-             <Show when="signed-out">
-                 
 
-              <SignInButton mode='modal'>
-                <Button variant='ghost'>Sign In</Button>
-              </SignInButton>
-              <SignUpButton >
-                 <Button variant='purple'>Get started → </Button>
-              </SignUpButton>
-            </Show>
-            <Show when="signed-in">
-                
+            {/* Signed-out state: show sign-in / sign-up buttons */}
+            <AccountStatus lookupFailed={user === undefined}>
+            {user === null && (
+              <>
+                <SignInButton mode='modal'>
+                  <Button variant='ghost'>Sign In</Button>
+                </SignInButton>
+                <SignUpButton>
+                  <Button variant='purple'>Get started → </Button>
+                </SignUpButton>
+              </>
+            )}
+
+            {/* Signed-in state: show nav links, credits, and user button */}
+            {user && (
+              <>
                    {/* links */}
 
-                      {user?.role === "INTERVIEWER" && (
+                      {user.role === "INTERVIEWER" && (
                        <Button variant="ghost" asChild>
                          <Link href="/dashboard">Dashboard</Link>
                         </Button>
                   )}
 
-                  {user?.role === "INTERVIEWEE" && (
+                  {user.role === "INTERVIEWEE" && (
             <>
               <Button variant="ghost" asChild>
                 <Link href="/explore">
@@ -84,15 +88,17 @@ const Header = async () => {
                    {/* credits */}
 
                     <CreditButton
-            role={user?.role === "INTERVIEWER" ? "INTERVIEWER" : "INTERVIEWEE"}
+            role={user.role === "INTERVIEWER" ? "INTERVIEWER" : "INTERVIEWEE"}
             credits={
-              (user?.role === "INTERVIEWER"
-                ? user?.creditBalance
-                : user?.credits) ?? 0
+              (user.role === "INTERVIEWER"
+                ? user.creditBalance
+                : user.credits) ?? 0
             }
           />
               <UserButton />
-            </Show>
+              </>
+            )}
+            </AccountStatus>
 
         </div>
     </nav>

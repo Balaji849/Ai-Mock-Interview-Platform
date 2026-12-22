@@ -1,5 +1,6 @@
 "use client"
 
+import { sessionMinutes } from '@/lib/helpers';
 import { setAvailability } from '@/actions/dashboard';
 import { GrayTitle } from '@/components/reusables';
 import { Badge } from '@/components/ui/badge';
@@ -20,17 +21,15 @@ const AvailabilitySection = ({initial}) => {
   const [endTime, setEndTime] = useState(
     initial?.endTime ? new Date(initial.endTime).toTimeString().slice(0, 5) : ""
   );
-   const [saved, setSaved] = useState(false);
 
-  const { data, loading, error, fn: saveFn } = useFetch(setAvailability);
+  const { data, setData, loading, error, fn: saveFn } = useFetch(setAvailability);
+  const saved = data?.success;
 
-    useEffect(() => {
-    if (data?.success) {
-      setSaved(true);
-      const t = setTimeout(() => setSaved(false), 3000);
-      return () => clearTimeout(t);
-    }
-  }, [data]);
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setData(undefined), 3000);
+    return () => clearTimeout(timer);
+  }, [saved, setData]);
 
     const toISO = (time) => {
     const [h, m] = time.split(":").map(Number);
@@ -41,6 +40,7 @@ const AvailabilitySection = ({initial}) => {
 
    const handleSave = () => {
     if (!startTime || !endTime) return;
+    setData(undefined);
     saveFn({ startTime: toISO(startTime), endTime: toISO(endTime) });
   };
 
@@ -51,9 +51,7 @@ const AvailabilitySection = ({initial}) => {
         const [eh, em] = endTime.split(":").map(Number);
         const diff = eh * 60 + em - (sh * 60 + sm);
         if (diff <= 0) return null;
-        const h = Math.floor(diff / 60);
-        const m = diff % 60;
-        return h > 0 ? `${h}h ${m > 0 ? `${m}m` : ""}`.trim() : `${m}m`;
+        return diff;
       })()
     : null;
 
@@ -110,10 +108,10 @@ const AvailabilitySection = ({initial}) => {
             variant="outline"
             className="border-purple-400/20 bg-purple-400/5 text-purple-400"
           >
-            {duration} window
+            {duration} min window
           </Badge>
           <span className="text-xs text-stone-400">
-            Interviewees see this as your open booking range
+            {Math.floor(duration / sessionMinutes(duration))} &times; {sessionMinutes(duration)} min per day
           </span>
         </div>
       )}
